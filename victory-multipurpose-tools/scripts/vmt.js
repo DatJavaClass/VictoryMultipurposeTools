@@ -9,8 +9,9 @@ import { tool as searchDelete } from './tools/searchDelete.js';
 import { tool as positioning, importJournal as importPositioning } from './tools/dungeonPositioning.js';
 import { tool as lights } from './tools/lightAdjuster.js';
 import { tool as linkage } from './tools/linkageRepair.js';
+import { tool as gather } from './tools/gatherParty.js';
 
-const TOOLS = [tokenFinder, marquee, itemUpdate, actorRepair, searchDelete, positioning, lights, linkage];
+const TOOLS = [tokenFinder, marquee, itemUpdate, actorRepair, searchDelete, positioning, lights, linkage, gather];
 
 /* System adapter: system packs describe, tools read. */
 const adapter = { data: null, get: () => (adapter.data ??= { system: game.system.id, itemTypes: [...(game.documentTypes?.Item ?? [])].filter((t) => t !== 'base'), physical: [], currency: null }), set: (a) => Object.assign(adapter.get(), a) };

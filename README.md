@@ -33,6 +33,7 @@ Enable both. The dock appears beside the sidebar for anyone who has at least one
 | Search and Delete | GM | Find every actor or item matching names or UUIDs, review, keep one if you like, delete the rest |
 | Light Adjuster | GM | Bulk edit ambient lights on the viewed scene by color, tag, name, or selection |
 | Linkage Repair | GM | Rebuild broken UUID links between a host compendium and a child compendium by name, any field path |
+| Gather Party | GM | Click a square on the viewed scene: every player character lands around it, linked tokens follow from other scenes, players are pulled in |
 
 Beacons live on the scene as a flag. If you kept them in a journal the old way, `importPositioning(uuid)` on the API pulls them across once, and the same import sits behind a header button in the tool for the GM.
 

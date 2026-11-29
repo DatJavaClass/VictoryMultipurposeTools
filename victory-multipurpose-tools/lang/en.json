@@ -350,5 +350,12 @@
   "VMT.SearchDelete.ReportType": "Type",
   "VMT.SearchDelete.ReportTerms": "Terms",
   "VMT.SearchDelete.ReportDeleted": "Deleted",
-  "VMT.SearchDelete.ReportFailed": "Failed"
+  "VMT.SearchDelete.ReportFailed": "Failed",
+  "VMT.GatherParty.Title": "Gather Party",
+  "VMT.GatherParty.Hint": "Click a square: every player character lands around it and every player is pulled here",
+  "VMT.GatherParty.NoScene": "No scene is open.",
+  "VMT.GatherParty.ClickMap": "Click the square to gather the party around. Right click or Esc cancels.",
+  "VMT.GatherParty.Cancelled": "Gather cancelled.",
+  "VMT.GatherParty.Failed": "Gather failed: {msg}",
+  "VMT.GatherParty.Done": "Placed {tokens} tokens and pulled {players} players."
 }
