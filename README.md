@@ -82,4 +82,4 @@ For a whole pack, read `victory-multipurpose-tools-pf1e/scripts/pf1e.js`. Thirty
 
 Everything lives in world settings. Players read, the GM writes, and every client sees a change the moment it saves.
 
-Built and Vibed with AI.
+Built and Vibed with AI...Really? Was this before or after I simply asked TO **JUST** WRITE GOD D**N READ ME YOU HORRIFIC CYLON! WHY CAN'T YOU BE A SEXY CYLON!
