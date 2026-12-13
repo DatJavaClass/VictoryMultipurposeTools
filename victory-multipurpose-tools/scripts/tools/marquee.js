@@ -1,15 +1,16 @@
 /* Marquee: fullscreen text announcement on every connected client. */
 import { MODULE_ID, L, esc, btn, opt, confirm, VmtApp, store, socket } from '../core.js';
 
-const SIZE = { small: '32px', medium: '48px', large: '64px', huge: '96px' }, SPEED = { slow: '30s', medium: '20s', fast: '10s', vfast: '5s' }, VPOS = { top: '20%', center: '50%', bottom: '80%' };
+const SIZE = { small: '32px', medium: '48px', large: '64px', huge: '96px' }, SPEED = { slow: '30s', medium: '20s', fast: '10s', vfast: '5s' }, VPOS = { top: '20%', center: '50%', bottom: '80%' }; /* option to css */
 const GLOW = { subtle: '0 0 5px', medium: '0 0 10px, 0 0 20px, 0 0 30px', intense: '0 0 20px, 0 0 40px, 0 0 60px, 0 0 80px' };
 const ANIM = ['scroll-horizontal', 'scroll-vertical', 'fade-center', 'zoom-burst', 'typewriter', 'wave'], DIR = ['left-to-right', 'right-to-left', 'top-to-bottom', 'bottom-to-top'], FONT = ['normal', 'bold', 'italic', 'outlined'];
 const DEFAULT = { textColor: '#00ffcc', shadowColor: '#ff00ff', animationType: 'scroll-horizontal', speed: 'medium', direction: 'left-to-right', vPosition: 'center', textSize: 'medium', glowIntensity: 'medium', fontStyle: 'normal' };
-const presets = store(MODULE_ID, 'marquee', { last: DEFAULT, saved: {} });
+const presets = store(MODULE_ID, 'marquee', { last: DEFAULT, saved: {} }); /* last and saved presets */
 
 /* Overlay on this client, self removes. */
 export function show(d) {
   d = { ...DEFAULT, ...d };
+
   const dur = SPEED[d.speed] ?? '20s', top = VPOS[d.vPosition] ?? '50%', center = `left:50%; top:${top}; transform:translate(-50%,-50%);`, rtl = d.direction === 'right-to-left', btt = d.direction === 'bottom-to-top';
   const glow = (GLOW[d.glowIntensity] ?? GLOW.medium).split(',').map((g) => `${g.trim()} ${d.shadowColor}`).join(', ') + (d.fontStyle === 'outlined' ? ', -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000' : ''); /* outlined adds stroke */
   const anims = { /* type to keyframes */
@@ -22,13 +23,16 @@ export function show(d) {
   };
   const [keys, anim] = anims[d.animationType] ?? anims['scroll-horizontal']; /* unknown type scrolls */
   const wrap = document.createElement('div'), css = document.createElement('style'), el = document.createElement('div');
+
   wrap.className = 'vmt-marquee'; wrap.style.cssText = 'position:fixed; inset:0; pointer-events:none; z-index:99999; overflow:hidden;';
   css.textContent = keys;
   el.style.cssText = `position:absolute; white-space:nowrap; font-family:'Signika',sans-serif; font-size:${SIZE[d.textSize] ?? '48px'}; font-weight:${['bold', 'outlined'].includes(d.fontStyle) ? 'bold' : 'normal'}; font-style:${d.fontStyle === 'italic' ? 'italic' : 'normal'}; color:${d.textColor}; text-shadow:${glow}; ${anim}`;
   el.textContent = d.text;
   wrap.append(css, el); document.body.append(wrap);
+
   setTimeout(() => wrap.remove(), parseFloat(dur) * 1000 + 500);
 }
+
 socket.on('marquee', show); /* every client, registered at load */
 
 class MarqueeApp extends VmtApp {
@@ -38,8 +42,11 @@ class MarqueeApp extends VmtApp {
 
   html() {
     const sel = (name, keys) => `<label>${L(`Marquee.Field.${name}`)}<select name="${name}">${opt(keys.map((k) => [k, L(`Marquee.${name}.${k}`)]), this.cur[name])}</select></label>`;
+
     const color = (name) => `<label>${L(`Marquee.Field.${name}`)}<input type="color" name="${name}" value="${esc(this.cur[name])}"></label>`;
+
     const saved = Object.keys(presets.get().saved).sort((a, b) => a.localeCompare(b));
+
     return `<div class="cols"><div class="main">
         <label>${L('Marquee.Text')}<textarea name="text" rows="2">${esc(this.text)}</textarea></label>
         <div class="grid2">${sel('animationType', ANIM)}${sel('speed', Object.keys(SPEED))}${sel('direction', DIR)}${sel('vPosition', Object.keys(VPOS))}${sel('textSize', Object.keys(SIZE))}${sel('glowIntensity', Object.keys(GLOW))}${sel('fontStyle', FONT)}${color('textColor')}${color('shadowColor')}</div>
@@ -50,7 +57,7 @@ class MarqueeApp extends VmtApp {
       </aside></div>`;
   }
 
-  /* Form to state; returns settings plus text. */
+  /* Form to state, returns settings plus text. */
   read() { const f = this.form(); this.text = f.text; delete f.text; delete f.presetName; this.cur = f; return { ...f, text: this.text }; }
 
   async act(a, ds) {
@@ -62,9 +69,10 @@ class MarqueeApp extends VmtApp {
       load: () => { this.cur = { ...DEFAULT, ...presets.get().saved[ds.name] }; this.render(); },
       del: async () => { if (await confirm(L('Marquee.Title'), L('Marquee.DeleteAsk', { name: ds.name }))) { await presets.update((p) => { delete p.saved[ds.name]; }); this.render(); } }, /* in: confirmed, out: removed */
     };
+
     return acts[a]?.();
   }
 }
 
-let app = null;
+let app = null; /* one window */
 export const tool = { id: 'marquee', title: 'VMT.Marquee.Title', hint: 'VMT.Marquee.Hint', icon: 'fa-bullhorn', group: 'VMT.Group.Table', gm: true, open: () => (app ??= new MarqueeApp()).render(true) };

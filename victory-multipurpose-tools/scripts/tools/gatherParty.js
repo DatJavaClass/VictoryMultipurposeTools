@@ -1,20 +1,5 @@
 /* Gather Party: characters around one square, players pulled. */
-import { L } from '../core.js';
-
-/* One snapped canvas click; right click cancels. */
-const pick = (hint) => new Promise((done) => {
-  ui.notifications.info(L(hint));
-  const stop = () => { canvas.stage.off('mousedown', down); document.removeEventListener('keydown', key, true); };
-  const down = (ev) => {
-    const which = ev.data?.originalEvent?.button ?? ev.button ?? 0;
-    if (which === 2) { stop(); return done(null); } /* in: right click, out: cancel */
-    if (which !== 0) return; /* other buttons ignored, keep listening */
-    const p = (ev.data ?? ev).getLocalPosition(canvas.stage), g = canvas.grid.size;
-    stop(); done({ x: Math.floor(p.x / g) * g, y: Math.floor(p.y / g) * g });
-  };
-  const key = (ev) => { if (ev.key === 'Escape') { stop(); done(null); } }; /* in: Escape, out: cancel */
-  canvas.stage.on('mousedown', down); document.addEventListener('keydown', key, true);
-});
+import { L, pick } from '../core.js';
 
 const LOG = 'VMT Gather |'; /* console prefix */
 const RINGS = 50; /* ring search cap */
@@ -37,9 +22,11 @@ function spot(held, cx, cy, w, h, rect, g) {
   for (let r = 1; r <= RINGS; r++) for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) { /* in: ring r cells, out: first free */
     const x = cx + dx, y = cy + dy, keys = cells(x, y, w, h);
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || !inside(x, y) || keys.some((k) => held.has(k))) continue; /* in: inner, outside, or held, out: next */
+
     keys.forEach((k) => held.add(k));
     return { x: x * g, y: y * g };
   }
+
   return null;
 }
 
@@ -52,7 +39,7 @@ async function gather() {
 
   const scene = canvas.scene, g = canvas.grid.size, rect = canvas.dimensions.sceneRect, cx = at.x / g, cy = at.y / g;
   const players = game.users.filter((u) => !u.isGM), actors = [...new Set(players.map((u) => u.character).filter(Boolean))];
-  const plan = actors.map((a) => { const here = tokenOf(scene, a); return { a, here, from: here ? null : elsewhere(scene, a) }; });
+  const plan = actors.map((a) => { const here = tokenOf(scene, a); return { a, here, from: here ? null : elsewhere(scene, a) }; }); /* here, else elsewhere */
   const moving = new Set(plan.map((p) => p.here?.id).filter(Boolean)), held = new Set([`${cx},${cy}`]), add = [], move = [], drop = new Map();
 
   for (const t of scene.tokens) if (!moving.has(t.id)) cells(Math.floor(t.x / g), Math.floor(t.y / g), size(t.width), size(t.height)).forEach((k) => held.add(k)); /* in: still tokens, out: held cells */
@@ -60,6 +47,7 @@ async function gather() {
   for (const { a, here, from } of plan) { /* in: each party actor, out: write lists */
     const src = here ?? from ?? a.prototypeToken, pos = spot(held, cx, cy, size(src.width), size(src.height), rect, g);
     if (!pos) { console.warn(LOG, 'no room for', a.name); continue; } /* in: no free cell, out: skip actor */
+
     if (here) move.push({ _id: here.id, ...pos }); /* on scene: move, else create */
     else add.push(fresh(from ?? await a.getTokenDocument(), pos));
     if (from?.actorLink) drop.set(from.parent, [...(drop.get(from.parent) ?? []), from.id]); /* in: linked source, out: queued delete */
@@ -72,6 +60,7 @@ async function gather() {
   } catch (e) { console.error(LOG, 'write failed', e); return ui.notifications.error(L('GatherParty.Failed', { msg: e.message })); } /* failure: notify and log */
 
   const pulled = players.filter((u) => u.active);
+
   if (typeof scene.pullUsers === 'function') scene.pullUsers(pulled); /* v13 pullUsers, else v12 socket */
   else pulled.forEach((u) => game.socket.emit('pullToScene', scene.id, u.id));
   ui.notifications.info(L('GatherParty.Done', { tokens: add.length + move.length, players: pulled.length }));

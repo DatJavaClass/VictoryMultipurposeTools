@@ -1,5 +1,11 @@
-/* PF1e pack tool styles. */
-
+/*
+File Name: vmtp.css
+Creator: Victor S. (DatJavaClass)
+Associated Files: parts/*.css (source, joined in order), actorBackup.js, actorStamp.js, compendiumLooter.js, hostileReset.js, inspectInventory.js, lootSearch.js, skillStamp.js
+Exposed Vars: none
+Exposed Funcs: none
+Desc: PF1e pack tool styles. Every parts file joined in order, one section per tool window, and the only sheet module.json loads.
+*/
 /* Actor Backup: capped list, seed cards */
 #vmtp-actor-backup .list.targets { flex: 0 1 auto; max-height: 150px; }
 #vmtp-actor-backup .card .grow { flex: 1 1 auto; min-width: 0; }

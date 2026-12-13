@@ -1,4 +1,11 @@
-/* PF1e pack: describes pf1, registers its tools. */
+/*
+File Name: pf1e.js
+Creator: Victor S. (DatJavaClass)
+Associated Files: skillStamp.js, actorBackup.js, hostileReset.js, identifyAll.js, inspectInventory.js, transferInventory.js, purgeInventory.js, lootSearch.js, compendiumLooter.js, actorStamp.js, vmtp.css, en.json
+Exposed Vars: MODULE_ID, PF1
+Exposed Funcs: none
+Desc: PF1e pack entry. Describes pf1 to the toolbox adapter, then registers the ten tools on vmt.ready.
+*/
 import skillStamp from './tools/skillStamp.js';
 import actorBackup from './tools/actorBackup.js';
 import hostileReset from './tools/hostileReset.js';
@@ -10,7 +17,7 @@ import lootSearch from './tools/lootSearch.js';
 import compendiumLooter from './tools/compendiumLooter.js';
 import actorStamp from './tools/actorStamp.js';
 
-export const MODULE_ID = 'victory-multipurpose-tools-pf1e';
+export const MODULE_ID = 'victory-multipurpose-tools-pf1e'; // pack module id
 const TOOLS = [skillStamp, actorBackup, hostileReset, identifyAll, inspectInventory, transferInventory, purgeInventory, lootSearch, compendiumLooter, actorStamp]; // tool factories
 
 /* What pf1 calls things, read via vmt.adapter. */
