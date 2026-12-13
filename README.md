@@ -76,7 +76,7 @@ The same `vmt` object hands you the parts the built in tools are made of, so a t
 + `vmt.adapter.set({...})` is where a system pack describes its item types and currency once so agnostic tools can read them.
 + `vmt.marquee(data)` fires a marquee from code. `vmt.open(id)` opens any registered tool.
 
-For a whole pack, read `victory-multipurpose-tools-pf1e/scripts/pf1e.js`. Thirty lines. It describes PF1e to the toolbox once, then registers each tool from a one file factory that receives the toolbox API and returns a tool. Copy that and you have a pack.
+For a whole pack, read `victory-multipurpose-tools-pf1e/scripts/pf1e.js`. Thirty lines. It describes PF1e to the toolbox once, then registers each tool from a one file factory that receives the toolbox API and returns a tool. The two CONTRACT.md files spell out the shape a tool file takes. Copy that and you have a pack.
 
 ## Storage
 
